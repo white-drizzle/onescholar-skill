@@ -13,17 +13,20 @@ argument-hint: [query]
 
 **必须使用 `curl_cffi` 模拟 Chrome TLS 指纹**，普通 curl/requests/urllib/Node.js 均被 Cloudflare 拦截。
 
-### 单条期刊查询
+# 单条期刊查询（从环境变量 ONESCHOLAR_API_KEY 读取 Key）
 
 ```bash
 python -c "
-from curl_cffi import requests; import json
-data = [{QUERY_JSON}]
+from curl_cffi import requests; import json, os
+HEADERS = {
+    'Authorization': f'Bearer {os.environ[\"ONESCHOLAR_API_KEY\"]}',
+    'Content-Type': 'application/json',
+    'Origin': 'https://www.scigreat.com',
+    'Referer': 'https://www.scigreat.com/s/app/?t=oneapi-info',
+}
+data = [{QUERY_JSON_PLACEHOLDER}]  # 替换这里的查询对象
 resp = requests.post('https://api.scigreat.com/v1/getrank',
-  json=data,
-  headers={PER_REQUEST_HEADERS},
-  impersonate='chrome131',
-  timeout=15)
+    json=data, headers=HEADERS, impersonate='chrome131', timeout=15)
 print(json.dumps(resp.json(), indent=2, ensure_ascii=False))
 "
 ```
@@ -33,11 +36,11 @@ print(json.dumps(resp.json(), indent=2, ensure_ascii=False))
 对复杂查询，写到 `_tmp/onescholar_query.py` 再用 Bash 执行。脚本模板：
 
 ```python
-import sys, json
+import sys, json, os
 from curl_cffi import requests
 
 HEADERS = {
-    'Authorization': 'Bearer {API_KEY}',
+    'Authorization': f'Bearer {os.environ["ONESCHOLAR_API_KEY"]}',
     'Content-Type': 'application/json',
     'Origin': 'https://www.scigreat.com',
     'Referer': 'https://www.scigreat.com/s/app/?t=oneapi-info',
